@@ -1,0 +1,138 @@
+{% extends 'master/index.html' %}
+{% block title %}Employees{% endblock %}
+{% block styles %}
+    table {
+        width: fit-content;
+        border-collapse: collapse;
+        margin: 0 auto;
+    }
+    table, th, td {
+        border: none;
+    }
+    a{
+        text-decoration: none;
+        color: black;
+    }
+    th, td {
+        height: 40px;
+        text-align: center;
+        padding: 0 10px 0 10px;
+    }
+    .card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      background: #ffffff;
+      width: 280px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      padding: 24px;
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover {
+      opacity: 80%;
+    }
+
+    .card__pfp {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #e2e8f0;
+      margin-bottom: 16px;
+    }
+
+    .card__name {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+      color: #1e293b;
+    }
+
+    .card__position {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .card__branch {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .details {
+      border-top: 1px solid #f1f5f9;
+      padding-top: 16px;
+      font-size: 0.85rem;
+      color: #64748b;
+      line-height: 1.6;
+    }
+    .employee__active-status-label{
+        display: block;
+        text-align: center;
+        width: fit-content;
+        padding-top: .5%;
+        padding-bottom: .5%;
+        padding-left: 1%;
+        padding-right: 1%;
+        font-weight: bold;
+        border-radius: 5px;
+        border-width: 2px;
+        border-style: solid;
+        margin-top: 1%;
+    }
+    .employee__edit-button{
+        display: grid;
+        place-items: center;
+        background-color: #1e293b;
+        color: white;
+        text-decoration: none;
+    }
+    .employee__edit-button:hover{
+        opacity: 80%;
+    }
+{% endblock %}
+{% block page_title %}
+<div style="display: flex; margin-bottom: 2dvh; flex-direction: row; justify-content: space-between; align-items: center; width: 100%; height: fit-content;" class="pg-header">
+    <h1 style="flex-shrink: 0;">{{ self.title() }}</h1>
+    <div style="display: flex; flex-direction: row; width: 100%; justify-content: end;">
+        <a href="{{ url_for('employee', uid=0, edit=True) }}" class="employee__active-status-label employee__edit-button" style="margin: 0 !important;">New</a>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+    {% if rows %}
+    <table>
+        {% for row in rows | batch(3) %}
+        <tr>
+            {% for entry in row %}
+            <td>
+                <a href="{{ url_for('employee', uid=entry['id'], edit=False)}}">
+                    <div class="card">
+                        <!-- <img src="https://placeholder.com" alt="Alex Morgan" class="avatar"> -->
+                        <div class="card__pfp"></div>
+                        <h2 class="card__name">{{ entry["name"] }}</h2>
+                        <p class="card__position">{{ entry["position"] }}</p>
+                        <span class="card__branch">{% for b in branches %}{% if b[0] == entry["branch_id"] %}{{ b[1] }}{% endif %}{% endfor %}</span>
+                        <div class="details">
+                            <div><strong>Email:</strong> {{ entry["email"] }}</div>
+                            <div><strong>Phone Number:</strong> {{ entry["phone_number"] }}</div>
+                        </div>
+                    </div>
+                </a>
+            </td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No employees found.</p>
+    {% endif %}
+    <!-- <div style="display: flex; width: 100%; justify-content: center; align-items: center; flex-direction: column;">
+        <p style="font-size: 12px; font-family: sans-serif; color: grey; display: block;">bsmts</p>
+    </div> -->
+{% endblock %}

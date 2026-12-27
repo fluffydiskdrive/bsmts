@@ -1,0 +1,42 @@
+{% extends 'master/index.html' %}
+{% block title %}Warehouse{% endblock %}
+{% block styles %}
+	table {
+		width: 100%;
+		border-collapse: collapse;
+	}
+	table, th, td {
+		border: 1px solid black;
+	}
+	th, td {
+		height: 40px;
+		text-align: center;
+		padding: 0 10px 0 10px;
+	}
+{% endblock %}
+{% block page_title %}
+<div style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; width: 100%; height: fit-content;" class="pg-header">
+    <h1 style="margin-bottom: 2dvh;">{{ self.title() }}</h1>
+	<a style="display: block;">Edit</a>
+</div>
+{% endblock %}
+{% block content %}
+	{% if rows %}
+	<table>
+		<tr><th>Item ID</th><th>Name</th><th>Quantity</th><th>Purchase price, USD</th></tr>
+		{% for row in rows %}
+		<tr>
+			<td><a style="font-family: monospace !important;" href="{{ url_for('product', product_id = row['human_id']) }}">{{ row['human_id'] }}</a></td>
+			<td><a href="{{ url_for('product', product_id = row['human_id']) }}">{{ row['name'] }}</a></td>
+			<td>{{ row['quantity'] }}</td>
+			<td>${{ row['purchase_price'] | default(0) // 100 }}.{{ "%02d" | format(row['purchase_price'] | default(0) % 100) }}</td>
+		</tr>
+		{% endfor %}
+	</table>
+	{% else %}
+	<p>No products found.</p>
+	{% endif %}
+	<!-- <div style="display: flex; width: 100%; justify-content: center; align-items: center; flex-direction: column;">
+		<p style="font-size: 12px; font-family: sans-serif; color: grey; display: block;">bsmts</p>
+	</div> -->
+{% endblock %}

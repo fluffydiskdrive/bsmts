@@ -1,0 +1,39 @@
+{% extends 'master/index.html' %}
+{% block title %}
+	{% if row %}
+	{{ row['name'] }}
+	{% else %}
+	Product Not Found
+	{% endif %}
+{% endblock %}
+{% block styles %}
+	table {
+		width: 100%;
+		border-collapse: collapse;
+	}
+	table, th, td {
+		border: 1px solid black;
+	}
+	th, td {
+		height: 40px;
+		text-align: center;
+	}
+{% endblock %}
+{% block content %}
+	{% if row %}
+	<table>
+		<tr><th>Item ID</th><th>Name</th><th>Quantity</th><th>Price, USD</th></tr>
+		<tr>
+			<td style="font-family: monospace !important;">{{ row['human_id'] }}</td>
+			<td>{{ row['name'] }}</td>
+			<td>{{ row['quantity'] }}</td>
+			<td>${{ row['purchase_price'] | default(0) // 100 }}.{{ "%02d" | format(row['purchase_price'] | default(0) % 100) }}</td>
+		</tr>
+	</table>
+	{% else %}
+	<p>Not found.</p>
+	{% endif %}
+	<!-- <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%;">
+		<p style="font-size: 12px; color: grey; font-family: sans-serif; display: block;">bsmts</p>	
+	</div> -->
+{% endblock %}

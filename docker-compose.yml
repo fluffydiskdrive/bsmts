@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bsmts
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d bsmts"]
+      interval: 5s
+      retries: 10
+    networks: [back]
+
+  backend:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@db:5432/bsmts
+      APP_SECRET_KEY: ${APP_SECRET_KEY}
+      COOKIE_SECURE: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [front, back]
+
+  nginx:
+    image: nginx:stable
+    restart: unless-stopped
+    ports:
+      - "5266:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on: [backend]
+    networks: [front]
+
+networks:
+  front:
+  back:
+    internal: true
+
+volumes:
+  pgdata:

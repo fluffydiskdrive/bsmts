@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}master{% endblock %}</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      min-height: 100dvh;
+    }
+
+    /* Sidebar Styling */
+    .sidebar {
+      width: 240px;
+      height: 100dvh;
+      background-color: #1e293b;
+      color: #f8fafc;
+      padding: 20px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+    }
+
+    .sidebar h2 {
+      font-size: 1.25rem;
+      margin-bottom: 24px;
+      padding-left: 12px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar li {
+      margin-bottom: 8px;
+    }
+
+    .sidebar a, .nav-item{
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 6px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .dropdown-arrow{
+      transition: 0.1s;
+    }
+
+    details[open] .dropdown-arrow{
+      transform: rotate(90deg);
+    }
+
+    .dropdown-content > a{
+      margin-left: 15%;
+    }
+
+    .no-select{
+      user-select: none;
+      -webkit-user-select: none;
+      -ms-user-select: none;
+      -moz-user-select: none;
+    }
+
+    summary.nav-item {
+      list-style: none;
+    }
+    summary.nav-item::-webkit-details-marker {
+      display: none;
+    }
+
+    /* summary.nav-item::after {
+      content: '▸';
+      font-size: 0.85rem;
+      transition: transform 0.2s ease;
+    } */
+
+    /* details:open > summary.nav-item::after {
+      transform: rotate(90deg);
+    } */
+
+    .sidebar a:hover, .nav-item:hover,
+    .sidebar > a.active {
+      background-color: #334155;
+      color: #ffffff;
+    }
+
+    /* Main Content Styling */
+    .content {
+      flex-grow: 1;
+      padding: 32px;
+      background-color: #f8fafc;
+    }
+    
+    .user{
+        display: flex;
+        flex-direction: row;
+        width: 100%;
+        height: max-content;
+        justify-content: start;
+        align-items: center;
+        color: #cbd5e1;
+        text-decoration: none;
+        padding: 10px 12px;
+        border-radius: 6px;
+        transition: background 0.2s, color 0.2s;
+    }
+
+    .user__text {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        justify-content: center;
+        align-items: start;
+        margin-left: 20px;
+    }
+    .user__pfp {
+        height: 40px;
+        aspect-ratio: 1 / 1;
+        border-radius: 50%;
+        background-color: azure;
+    }
+    .user__role{
+        font-size: small;
+    }
+    nav {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: calc(100% - 40px);
+    }
+
+    main{
+        width: 100%;
+        padding-left: 2dvw;
+        padding-right: 2dvw;
+        padding-top: 3dvh;
+    }
+    main > h1{
+        margin-bottom: 2dvh;
+    }
+
+    /* Mobile Responsiveness
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+      }
+      .sidebar ul {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+      }
+      .sidebar li {
+        margin-bottom: 0;
+      }
+    } */
+    {% block styles %}{% endblock %}
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar no-select">
+    <h2>bsmts</h2>
+    <nav>
+      <ul>
+        {% if user[1] == 'admin' %}
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        {% endif %}
+        {% if user[1] == 'admin' or user[1] == 'warehouse_manager' %}
+        <li><a href="{{ url_for('products') }}">Stock</a></li>
+        {% endif %}
+        {% if user[1] == 'admin' or user[1] == 'sales_manager' %}
+        <li><a href="{{ url_for('pos') }}">Salepoint</a></li>
+        {% endif %}
+        {% if user[1] == 'admin' or user[1] == 'hr' %}
+        <li><a href="{{ url_for('hr') }}">Employees</a></li>
+        {% endif %}
+        {% if user[1] == 'admin'%}
+        <li><details class="nav-dropdown">
+          <summary class="nav-item"><p class="dropdown-label no-select">Admin</p><p class="dropdown-arrow no-select">▸</p></summary>
+          <div class="dropdown-content no-select">
+            <a href="{{ url_for('users') }}">Users</a>
+            <a href="{{ url_for('branches') }}">Branches</a>
+            <!-- <a href=""></a> -->
+          </div>
+        </details></li>
+        {% endif %}
+      </ul>
+      <a href="{{ url_for('employee', edit=False, uid=user[2]) }}">
+      <div class="user">
+        <!-- <img src="#" alt="role_icon"> -->
+        <div class="user__pfp"></div>
+        <div class="user__text">
+            <p>{{ user[0] }}</p>
+            <p class="user__role">{{ user[1] }}</p>
+        </div>
+      </div>
+      </a>
+    </nav>
+  </aside>
+
+  <main>
+    {% block page_title %}
+    <h1>{{ self.title() }}</h1>
+    {% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+
+</body>
+</html>

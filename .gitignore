@@ -1,0 +1,8 @@
+*/.DS_Store
+.env
+venv/
+back/__pycache__/
+.venv/
+__pycache__/
+nginx/certs/
+*.pem

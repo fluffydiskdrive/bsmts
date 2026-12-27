@@ -1,0 +1,287 @@
+{% extends 'master/index.html' %}
+{% block title %}{% if employee['id'] == 0 %}New employee{% else %}{{ employee['name'] }}{% endif %}{% endblock %}
+{% block styles %}
+    .employee__container{
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+    }
+
+    form {
+        width: 100%;
+        height: fit-content;
+    }
+    td {
+        width: 50% !important;
+        white-space: nowrap;
+        height: 40px;
+    }
+	table {
+		width: 35%;
+        height: fit-content;
+		border-collapse: collapse;
+        margin: 0 auto;
+        transform: translateX(15%);
+        table-layout: fixed;
+        margin-top: 2%;
+	}
+    .employee__pfp-large{
+        width: 120px;
+        flex-shrink: 0;
+        aspect-ratio: 1 / 1;
+        border-radius: 50%;
+        background-color: azure;
+        border: 3px solid black
+    }
+    .employee__name{
+        display: block;
+        width: 100%;
+        height: fit-content;
+        text-align: center;
+        margin-bottom: 0;
+        font-size: 150%;
+        font-weight: bold;
+        margin-top: 1%;
+    }
+    .employee__position{
+        display: block;
+        width: 100%;
+        text-align: center;
+        font-size: 100%;
+        font-weight: bold;
+        margin-top: 0.5%;
+    }
+    .employee__active-status-label{
+        display: block;
+        text-align: center;
+        width: fit-content;
+        padding-top: .5%;
+        padding-bottom: .5%;
+        padding-left: 1%;
+        padding-right: 1%;
+        font-weight: bold;
+        border-radius: 5px;
+        border-width: 2px;
+        border-style: solid;
+        margin-top: 1%;
+        font-size: 100%;
+    }
+    .active-label{
+        background-color: rgb(80, 186, 89);
+        border-color: rgb(0, 96, 8);
+        color: white;
+    }
+    .inactive-label{
+        background-color: rgb(171, 48, 48);
+        border-color: rgb(80, 0, 0);
+        color: white;
+    }
+    .employee__field{
+        color: gray;
+        width: 20%;
+    }
+    .employee__value{
+        color: black;
+    }
+    .employee__edit-button{
+        display: grid;
+        place-items: center;
+        background-color: #1e293b;
+        color: white;
+        text-decoration: none;
+    }
+    .employee__edit-button:hover{
+        opacity: 80%;
+    }
+    .employee__sect-heading{
+        display: grid;
+        place-items: center;
+        font-weight: bold;
+        margin-top: 2%;
+    }
+	table, th, td {
+		border: none;
+	}
+	th, td {
+		height: 4dvh;
+		text-align: left;
+		padding: 0 10px 0 10px;
+	}
+    .hidden{
+        display: none !important;
+    }
+    
+{% endblock %}
+{% block page_title %}
+<div style="display: flex; margin-bottom: 2dvh; flex-direction: row; justify-content: space-between; align-items: center; width: 100%; height: fit-content;" class="pg-header">
+    <h1 style="flex-shrink: 0;">{{ self.title() }}</h1>
+	{% if "self" in rights %}
+    <div style="display: flex; flex-direction: row; width: 100%; justify-content: end;">
+        <a href="{{ url_for('logout') }}" class="employee__active-status-label employee__edit-button" style="margin: 0 !important;">Log Out</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block content %}
+{% if employee %}
+
+<div class="employee__container">
+    <div class="employee__pfp-large"></div>
+    <p class="employee__name">{{ employee['name'] }}</p>
+    <p class="employee__position">{{ employee['position'] }}</p>
+    {% if not employee['is_active'] %}
+    <p class="employee__active-status-label inactive-label">INACTIVE{% if employee['fired_date'] %} SINCE {{ employee['fired_date'].isoformat() }}{% endif %}</p>
+    {% else %}
+    <p class="employee__active-status-label active-label">ACTIVE</p>
+    {% endif %}
+    {% if edit and rights != ["view_only"] %}
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% endif %}
+	{# debug output. this is a jinja comment, so it is NOT sent to the browser
+    <p>rights: {{ rights }}</p>
+    <p>employee: {{ employee }}</p>
+    <p>edit: {{ edit }}</p>
+    <p>branches: {{ branches }}</p> #}
+
+<table>
+		<!-- <tr><th>Item ID</th><th>Name</th><th>Quantity</th><th>Purchase price, USD</th></tr> -->
+		<tr>
+			<td class="employee__field">Full Name:</td>
+			<td class="employee__value">{% if rights | select("in", ["admin", "hr"]) | list | length > 0 and edit %}<input type="text" name="name" required value="{{ employee['name'] }}">{% else %}{{ employee['name'] }}{% endif %}</td>
+		</tr>
+        <tr>
+			<td class="employee__field">Is Active:</td>
+			<td class="employee__value">{% if rights | select("in", ["admin", "hr"]) | list | length > 0 and edit %}<input type="checkbox" id="is_active_cb" name="is_active" {% if employee['is_active'] %}checked{% endif %}>{% else %}{% if employee["is_active"] %}Yes{% else %}No{% endif %}{% endif %}</td>
+		</tr>
+        {% if edit %}
+        <tr id="fired_date_tr" class="hidden">
+			<td class="employee__field">Fired:</td>
+			<td class="employee__value">{% if rights | select("in", ["admin", "hr"]) | list | length > 0 and edit %}<input id="fired_date_field_inp" type="date" name="fired_date" required value="{{ employee['fired_date'] or '' }}">{% endif %}</td>
+		</tr>
+        {% endif %}
+        <tr>
+			<td class="employee__field">Position:</td>
+			<td class="employee__value">{% if rights | select("in", ["admin", "hr"]) | list | length > 0 and edit %}<input type="text" name="position" required value="{{ employee['position'] }}">{% else %}{{ employee['position'] }}{% endif %}</td>
+		</tr>
+        <tr>
+			<td class="employee__field">Branch:</td>
+			<td class="employee__value">{% if rights | select("in", ["admin", "hr"]) | list | length > 0 and edit %}
+                <select name="branch_id" required>
+                    {% for branch in branches %}
+                    <option value="{{ branch[0] }}" {% if employee['branch_id'] == branch[0] %}selected{% endif %}>{{ branch[1] }}</option>
+                    {% endfor %}
+                </select>{% else %}{% for b in branches %}{% if b[0] == employee['branch_id'] %}{{ b[1] }}{% endif %}{% endfor %}{% endif %}
+            </td>
+		</tr>
+        <tr>
+			<td class="employee__field">Hired:</td>
+			<td class="employee__value">{% if rights | select("in", ["admin", "hr"]) | list | length > 0 and edit %}<input type="date" name="hired_date" required value="{{ employee['hired_date'] or '' }}">{% else %}{{ employee['hired_date'].isoformat() }}{% endif %}</td>
+		</tr>
+        <tr>
+			<td class="employee__field">Salary:</td>
+			<td class="employee__value">{% if rights | select("in", ["admin", "hr"]) | list | length > 0 and edit %}<input type="text" name="salary" required value="{{ employee['salary'] }}">{% else %}{{ employee['salary'] }}{% endif %}</td>
+		</tr>
+        </table>
+        <p class="employee__sect-heading">
+           Contact Information
+        </p>
+        <table>
+        <tr>
+			<td class="employee__field">Email Address:</td>
+			<td class="employee__value">{% if rights | select("in", ["admin", "hr", "self"]) | list | length > 0 and edit %}<input type="email" name="email" {% if employee['is_user'] %}required{% endif %} value="{{ employee['email'] }}">{% else %}{{ employee['email'] }}{% endif %}</td>
+		</tr>
+        <tr>
+			<td class="employee__field">Phone Number:</td>
+			<td class="employee__value">{% if rights | select("in", ["admin", "hr", "self"]) | list | length > 0 and edit %}<input type="tel" name="phone_number" required value="{{ employee['phone_number'] }}">{% else %}{{ employee['phone_number'] }}{% endif %}</td>
+		</tr>
+        </table>
+        <p class="employee__sect-heading">
+           BSMTS Account
+        </p>
+        <table>
+        <tr>
+			<td class="employee__field">Is User:</td>
+			<td class="employee__value">{% if rights | select("in", ["admin"]) | list | length > 0 and edit %}<input type="checkbox" id="is_user_cb" name="is_user" {% if employee['is_user'] %}checked{% endif %}>{% else %}{% if employee["is_user"] %}Yes{% else %}No{% endif %}{% endif %}</td>
+		</tr>
+        {% if (rights | select("in", ["admin", "self"]) | list | length > 0) and (employee['is_user'] or edit) %}
+        {% block user_info %}
+        <tr>
+            <td class="employee__field">Username:</td>
+            <td class="employee__value">{% if rights | select("in", ["admin", "self"]) | list | length > 0 and edit %}<input id="login" type="text" name="login" {% if employee['login'] %}value="{{ employee['login'] }}"{% endif %} placeholder="(mandatory)">{% else %}{{ employee['login'] }}{% endif %}</td>
+        </tr>
+        {% if edit %}
+        <tr id="password_tr" class="hidden">
+            <td class="employee__field">Password:</td>
+            <td class="employee__value">{% if rights | select("in", ["admin", "self"]) | list | length > 0 and edit %}<input id="password" type="password" name="password" minlength="8" placeholder="{% if employee["id"] == 0 or not employee["is_user"] %}(mandatory){% else %}(unchanged){% endif %}">{% endif %}</td>
+        </tr>
+        {% endif %}
+        <tr>
+            <td class="employee__field">Role:</td>
+            <td class="employee__value">{% if rights | select("in", ["admin"]) | list | length > 0 and edit %}
+                <select id="role" name="role" required>
+                    {% for role in roles %}
+                    <option value="{{ role[1] }}" {% if employee['role'] == role[1] %}selected{% endif %}>{{ role[1] }}</option>
+                    {% endfor %}
+                </select>{% else %}{{ employee['role'] }}{% endif %}
+            </td>
+        </tr>
+        {% endblock %}
+        {% endif %}
+	</table>
+
+
+    {% if rights != ["view_only"] and not edit %}
+    <a href="{{ url_for('employee', uid=employee['id'], edit=True)}}" class="employee__active-status-label employee__edit-button">Edit</a>
+    {% endif %}
+    {% if edit and rights != ["view_only"] %}
+    <div style="display: flex; gap: 15px; flex-direction: row; justify-content: space-between; align-items: center;  margin: 2% 50%;">
+    <a href="{% if employee['id'] == 0 %}{{ url_for('hr') }}{% else %}{{ url_for('employee', uid=employee['id'], edit=False) }}{% endif %}" class="employee__active-status-label employee__edit-button" style="background-color: rgb(59, 59, 59) !important;">Cancel</a>
+    <button class="employee__active-status-label employee__edit-button" type="submit">Save</button>
+    </div>
+    </form>
+    <script>
+        const boxA = document.getElementById('is_active_cb');
+        const boxB = document.getElementById('is_user_cb');
+        const passw_field = document.getElementById('password_tr');
+        const fired_date_field = document.getElementById('fired_date_tr');
+        const fired_date_field_inp = document.getElementById('fired_date_field_inp');
+        const login_inp = document.getElementById('login')
+        const password_inp = document.getElementById('password')
+        // not every role gets every element (hr has no login/password, self has no checkboxes),
+        // so every element is checked before it is used
+        const NEW_PASSWORD_NEEDED = {% if employee['id'] == 0 or not employee['is_user'] %}true{% else %}false{% endif %};
+
+        function refresh() {
+            if (boxA && fired_date_field_inp) {
+                fired_date_field.classList.toggle('hidden', boxA.checked);
+                fired_date_field_inp.required = !boxA.checked;
+            }
+            if (passw_field) {
+                const show = boxB ? boxB.checked : true;   // self has no checkbox: always shown
+                passw_field.classList.toggle('hidden', !show);
+                if (login_inp) login_inp.required = show;
+                if (password_inp) password_inp.required = show && NEW_PASSWORD_NEEDED;
+            }
+        }
+
+        if (boxA) boxA.addEventListener('change', () => {
+            if (!boxA.checked && boxB) boxB.checked = false;
+            refresh();
+        });
+        if (boxB) boxB.addEventListener('change', () => {
+            if (boxB.checked && boxA) boxA.checked = true;
+            refresh();
+        });
+        refresh();
+    </script>
+
+    {% endif %}
+
+{% else %}
+<p>Employee not found.</p>
+{% endif %}
+</div>
+{% endblock %}

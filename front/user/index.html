@@ -1,0 +1,135 @@
+{% extends 'master/index.html' %}
+{% block title %}{{ employee['name'] }}{% endblock %}
+{% block styles %}
+    .employee__container{
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+    }
+
+	table {
+		width: 50%;
+		border-collapse: collapse;
+        margin-left: 25%;
+	}
+    .employee__pfp-large{
+        width: 10%;
+        aspect-ratio: 1 / 1;
+        border-radius: 50%;
+        background-color: azure;
+        border: 3px solid black
+    }
+    .employee__name{
+        display: block;
+        width: 100%;
+        height: fit-content;
+        text-align: center;
+        margin-bottom: 0;
+        font-size: 150%;
+        font-weight: bold;
+    }
+    .employee__position{
+        display: block;
+        width: 100%;
+        text-align: center;
+        font-size: 100%;
+        font-weight: bold;
+    }
+    .employee__active-status-label{
+        display: block;
+        text-align: center;
+        width: fit-content;
+        padding-top: .5%;
+        padding-bottom: .5%;
+        padding-left: 1%;
+        padding-right: 1%;
+        font-weight: bold;
+        border-radius: 5px;
+        border-width: 2px;
+        border-style: solid;
+    }
+    .active-label{
+        background-color: rgb(80, 186, 89);
+        border-color: rgb(0, 96, 8);
+        color: white;
+    }
+    .inactive-label{
+        background-color: rgb(171, 48, 48);
+        border-color: rgb(80, 0, 0);
+        color: white;
+    }
+    .employee__field{
+        color: gray;
+        width: 20%;
+    }
+    .employee__value{
+        color: black;
+    }
+    .employee__sect-heading{
+        display: grid;
+        place-items: center;
+        font-weight: bold;
+    }
+	table, th, td {
+		border: none;
+	}
+	th, td {
+		height: 4dvh;
+		text-align: left;
+		padding: 0 10px 0 10px;
+	}
+{% endblock %}
+{% block content %}
+{% if employee %}
+<div class="employee__container">
+    <div class="employee__pfp-large"></div>
+    <p class="employee__name">{{ employee['name'] }}</p>
+    <p class="employee__position">{{ employee['position'] }}</p>
+    {% if not employee['is_active'] %}
+    <p class="employee__active-status-label inactive-label">INACTIVE SINCE {{ employee['fired_date'] }}</p>
+    {% else %}
+    <p class="employee__active-status-label active-label">ACTIVE</p>
+    {% endif %}
+	<table>
+		<!-- <tr><th>Item ID</th><th>Name</th><th>Quantity</th><th>Purchase price, USD</th></tr> -->
+		<tr>
+			<td class="employee__field">Full Name:</td>
+			<td class="employee__value">{{ employee['name'] }}</td>
+		</tr>
+        <tr>
+			<td class="employee__field">Position:</td>
+			<td class="employee__value">{{ employee['position'] }}</td>
+		</tr>
+        <tr>
+			<td class="employee__field">Branch:</td>
+			<td class="employee__value">{{ employee['branch'] }}</td>
+		</tr>
+        <tr>
+			<td class="employee__field">Hired:</td>
+			<td class="employee__value">{{ employee['hired_date'] }}</td>
+		</tr>
+        <tr>
+			<td class="employee__field">Salary:</td>
+			<td class="employee__value">{{ employee['salary'] }}</td>
+		</tr>
+        </table>
+        <table>
+        <p class="employee__sect-heading">
+           Contact Information
+        </p>
+        <tr>
+			<td class="employee__field">Email Address:</td>
+			<td class="employee__value">{{ employee['email'] }}</td>
+		</tr>
+        <tr>
+			<td class="employee__field">Phone Number:</td>
+			<td class="employee__value">{{ employee['phone_number'] }}</td>
+		</tr>
+	</table>
+{% else %}
+<p>Employee not found.</p>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'employees/employee/index.html' %}
+{% block title %}{{ employee['login'] }}{% endblock %}
+{% block ext-styles %}
+{% endblock %}
+{% block user-info %}
+<tr>
+    <td class="employee__field">Username:</td>
+    <td class="employee__value">{% employee["login"] %}</td>
+</tr>
+<tr>
+    <td class="employee__field">Role:</td>
+    <td class="employee__value">{% employee["role"] %}</td>
+</tr>
+{% endblock %}
